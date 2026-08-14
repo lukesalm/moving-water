@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving Water — Support</title>
+<style>
+  :root{--abyss:#04211f;--card:#0a3630;--line:#134940;--foam:#efead8;
+        --muted:#8fb0a6;--gold:#f4a737;--gold-soft:#f7c06a;--grass:#2f9d6f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(120% 80% at 50% -10%,#0a3a34 0%,var(--abyss) 60%),var(--abyss);
+       color:var(--foam);min-height:100vh;
+       font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+       padding:56px 20px 80px;-webkit-font-smoothing:antialiased}
+  main{max-width:680px;margin:0 auto}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.22em;
+           text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--grass)}
+  h1{font-size:44px;line-height:1.05;font-weight:600;margin-bottom:12px}
+  h1 em{color:var(--gold-soft);font-style:italic;font-weight:500}
+  .lede{font-size:18px;color:#dfe6e0;margin-bottom:36px}
+  h2{font-size:19px;font-weight:600;margin:34px 0 12px;color:var(--gold-soft)}
+  h3{font-size:15px;font-weight:600;margin:20px 0 6px}
+  p{margin-bottom:14px;color:#dfe6e0}
+  ul{margin:0 0 16px 20px}
+  li{margin-bottom:8px;color:#dfe6e0}
+  a{color:var(--gold-soft)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:20px 22px;margin:18px 0}
+  .card p:last-child{margin-bottom:0}
+  .contact{display:inline-block;background:rgba(244,167,55,.14);
+           border:1px solid rgba(244,167,55,.4);border-radius:24px;
+           padding:11px 20px;color:var(--gold-soft);text-decoration:none;
+           font-weight:600;font-size:15px;margin-top:4px}
+  footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow"><span class="dot"></span> Support</div>
+  <h1>Moving <em>Water</em></h1>
+  <p class="lede">Tide, solunar, and bite timing for US inshore fishing.</p>
+
+  <div class="card">
+    <p><strong>Need help, found a bug, or think a species is scored wrong?</strong>
+    Email me — I read everything, and feedback from people actually on the water
+    is what makes the numbers better.</p>
+    <a class="contact" href="mailto:lukesalm@icloud.com">lukesalm@icloud.com</a>
+  </div>
+
+  <h2>Common questions</h2>
+
+  <h3>Where does the tide data come from?</h3>
+  <p>NOAA CO-OPS — the U.S. National Oceanic and Atmospheric Administration's
+  public tide service, covering 3,499 stations across every US coast, Alaska,
+  Hawaii, and the territories. It's free and requires no key. The app needs a
+  network connection to fetch predictions; everything else works offline.</p>
+
+  <h3>Why does the app need a week's notice to be accurate?</h3>
+  <p>It doesn't. Tide predictions are <em>computed</em> from harmonic
+  constituents rather than forecast from observations, and sun and moon positions
+  are deterministic. Next Saturday's tide is exactly as accurate as this
+  afternoon's. That's why "Plan the week" is trustworthy — and why weather, which
+  genuinely is uncertain, is deliberately not in the model yet.</p>
+
+  <h3>What does the bite score actually mean?</h3>
+  <p>It answers "how good is this window for this species, at this spot, relative
+  to that species' own best" — not "how likely am I to land one." That's why
+  difficulty is shown separately as a tag (Forgiving through Low-percentage). A
+  prime tarpon window is still a low-percentage day, and the app says so rather
+  than hiding it in the number.</p>
+  <p>Seasonality <em>is</em> built into the score, because that's a question of
+  whether the fish is physically present.</p>
+
+  <h3>Are the species numbers scientific?</h3>
+  <p>No, and the app is honest about that. The tide preferences, current
+  dependence, and difficulty ratings are informed heuristics from general angling
+  knowledge, not measured data. They're a starting point. Your catch log records
+  the conditions at every fish you land, which is the ground truth those numbers
+  will eventually be tuned against.</p>
+
+  <h3>Does the timer keep running if I close the app?</h3>
+  <p>Yes. A session stores when it started and works out elapsed time when you
+  come back. You can close the app, lose signal, or restart your phone and the
+  time will still be right — with no background activity and no battery cost.</p>
+
+  <h3>Where are my photos stored?</h3>
+  <p>On your device only. There's no server and no account. See the
+  <a href="privacy.html">privacy policy</a>.</p>
+
+  <h3>I dropped a pin and can't find it again.</h3>
+  <p>Tap <strong>See my pin on the map</strong> under your spot name on the home
+  screen. The map opens centred on your pin, and the <strong>My pin</strong>
+  button snaps back to it if you pan away.</p>
+
+  <h3>Why is the nearest station not the city I searched for?</h3>
+  <p>That's intentional. The gauge closest to where you actually fish is often
+  not the city's headline station — a pin near Fort De Soto snaps to Tierra
+  Verde, a fifth of a mile away, rather than downtown St. Petersburg. Tapping the
+  map is the most accurate way to pick a spot.</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>iPhone or iPad running iOS 17 or later</li>
+    <li>A network connection to fetch tide predictions</li>
+    <li>Location, camera, and photo access are all optional</li>
+  </ul>
+
+  <p><a href="privacy.html">Privacy policy</a></p>
+
+  <footer>
+    Moving Water is a planning tool built on public tide and astronomy data. It is
+    not a navigation or safety device — always check official forecasts and local
+    conditions before heading out. Tide data courtesy of NOAA CO-OPS.
+  </footer>
+</main>
+</body>
+</html>
