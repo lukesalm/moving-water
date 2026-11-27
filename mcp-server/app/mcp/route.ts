@@ -1,7 +1,9 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
+import { BITE_SCORE_READY } from "../../lib/bite/score";
 import {
   findTideStations,
+  getBiteScore,
   getFishingDay,
   getSolunarPeriods,
   getTidePredictions,
@@ -29,7 +31,12 @@ async function respond(run: () => unknown | Promise<unknown>) {
     }
     console.error(err);
     return {
-      content: [{ type: "text" as const, text: "Something went wrong on the server. Try again." }],
+      content: [
+        {
+          type: "text" as const,
+          text: "The Moving Water server hit an unexpected error while computing this result. Nothing is wrong with the request; try it again, or try a different station or date.",
+        },
+      ],
       isError: true,
     };
   }
@@ -87,7 +94,7 @@ const handler = createMcpHandler(
           longitude: z.number().min(-180).max(180).optional().describe("Longitude in decimal degrees (negative for the Americas)."),
           limit: z.number().int().min(1).max(10).optional().describe("Maximum stations to return. Defaults to 5."),
         }),
-        annotations: READ_ONLY,
+        annotations: { title: "Find tide stations", ...READ_ONLY },
       },
       async (args) => respond(() => findTideStations(args)),
     );
@@ -99,7 +106,7 @@ const handler = createMcpHandler(
         description:
           "High and low tide times and heights for a NOAA station, for up to 7 days. Times are in the station's local time and heights are feet above MLLW. Predictions are harmonic, so a date weeks ahead is as accurate as today.",
         inputSchema: z.object({ ...place, ...when }),
-        annotations: READ_ONLY,
+        annotations: { title: "Get tide predictions", ...READ_ONLY },
       },
       async (args) => respond(() => getTidePredictions(args)),
     );
@@ -111,7 +118,7 @@ const handler = createMcpHandler(
         description:
           "Solunar feeding periods for a location, for up to 7 days: major periods (moon overhead and underfoot), minor periods (moonrise and moonset), plus sunrise, sunset and moon phase. Times are local to the nearest tide station.",
         inputSchema: z.object({ ...place, ...when }),
-        annotations: READ_ONLY,
+        annotations: { title: "Get solunar periods", ...READ_ONLY },
       },
       async (args) => respond(() => getSolunarPeriods(args)),
     );
@@ -123,10 +130,32 @@ const handler = createMcpHandler(
         description:
           "Tides and solunar periods for the same location and days in one call. Use this to plan when to fish: it returns each day's high and low tides alongside the major and minor solunar periods, sunrise, sunset and moon phase. It does not include weather or a species bite score.",
         inputSchema: z.object({ ...place, ...when }),
-        annotations: READ_ONLY,
+        annotations: { title: "Get tides and solunar together", ...READ_ONLY },
       },
       async (args) => respond(() => getFishingDay(args)),
     );
+
+    // Hidden until the app's scoring is ported into lib/bite/score.ts.
+    if (BITE_SCORE_READY) {
+      server.registerTool(
+        "get_bite_score",
+        {
+          title: "Get bite score",
+          description:
+            "Hour-by-hour bite score for one species at a location on one day, with the best windows. The score is how good a window is for that species relative to its own best, not the chance of landing a fish; difficulty is reported separately. Based on tide, solunar, light and season. Weather is not included.",
+          inputSchema: z.object({
+            species: z.string().max(40).describe("Species name, for example 'snook' or 'redfish'."),
+            ...place,
+            date: z
+              .string()
+              .optional()
+              .describe("Day to score, as YYYY-MM-DD in the station's local time. Defaults to today at the station."),
+          }),
+          annotations: { title: "Get bite score", ...READ_ONLY },
+        },
+        async (args) => respond(() => getBiteScore(args)),
+      );
+    }
   },
   {
     serverInfo: { name: "moving-water", version: "0.1.0" },

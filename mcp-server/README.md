@@ -14,7 +14,9 @@ It is read-only, needs no account or key, and stores nothing.
 | `get_solunar_periods` | Major and minor solunar periods, sunrise, sunset, moon phase |
 | `get_fishing_day` | Tides and solunar periods together for the same days |
 
-Not included yet: the species bite score from the iOS app, and weather.
+Not included yet: the species bite score from the iOS app, and weather. The
+bite score tool (`get_bite_score`) is wired up but hidden until the app's
+scoring is ported into `lib/bite/score.ts`; that file lists the steps.
 
 ## Data
 
@@ -37,7 +39,17 @@ npm run dev
 
 The MCP endpoint is `http://localhost:3000/mcp` (Streamable HTTP).
 
+```bash
+npm test
+```
+
+runs the unit tests, which need no network.
+
 ## Deploy
 
 Deploy this folder to Vercel as a Next.js project with the root directory set
 to `mcp-server`. The connector URL is then `https://<your-domain>/mcp`.
+
+Live: https://moving-water-mcp.vercel.app/mcp
+
+`LISTING.md` has draft copy for the Claude connector directory.

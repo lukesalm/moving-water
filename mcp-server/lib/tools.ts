@@ -1,4 +1,6 @@
 import { addDays, getTides, NoaaError, offsetLookup, type TideEvent } from "./noaa";
+import { dayConditions } from "./bite/conditions";
+import { findSpecies, rateSpecies, scoreWindow, SPECIES } from "./bite/score";
 import { solunarDay, type SolunarDay } from "./solunar";
 import {
   getStation,
@@ -260,6 +262,58 @@ export async function getFishingDay(args: {
     datum: "MLLW (mean lower low water), heights in feet",
     days: out,
     note: "This is timing data only. It does not include weather, and it is not a species-specific bite score.",
+    source: SOURCE,
+  };
+}
+
+/**
+ * Hourly bite score for one species on one day.
+ * Only exposed by the server once lib/bite/score.ts is ported from the app.
+ */
+export async function getBiteScore(args: {
+  species: string;
+  station_id?: string;
+  latitude?: number;
+  longitude?: number;
+  date?: string;
+}) {
+  checkDate(args.date);
+  const species = findSpecies(args.species);
+  if (!species) {
+    throw new ToolInputError(
+      `"${args.species}" is not a species Moving Water scores. Available: ${SPECIES.map((s) => s.name).join(", ")}.`,
+    );
+  }
+  const { station, lat, lng } = resolveStation(args);
+  const date = args.date ?? todayAt(station);
+  const all = await tidesFor(station, date, 1);
+  const time = timeInfo(all, station, date, 1);
+  const day = solunarDay(date, lat, lng, time.offsetAt);
+
+  const windows = dayConditions(day, all, time.offsetAt).map((c) => {
+    const { score, inSeason } = scoreWindow(species, c);
+    return {
+      start: c.start,
+      end: c.end,
+      score,
+      in_season: inSeason,
+      tide: c.tide ? `${c.tide.direction}, ${Math.round(c.tide.stage * 100)}% through` : null,
+      solunar: c.solunar,
+      light: c.light,
+    };
+  });
+  const best = [...windows].sort((a, b) => b.score - a.score).slice(0, 3);
+
+  return {
+    species: species.name,
+    difficulty: rateSpecies(species).difficulty,
+    station: stationSummary(station),
+    date,
+    time_zone: time.label,
+    best_windows: best,
+    windows,
+    meaning:
+      "The score is how good a window is for this species at this spot relative to that species' own best, not the chance of landing one. Difficulty is separate. The species numbers are informed heuristics, not measured data, and weather is not included.",
     source: SOURCE,
   };
 }

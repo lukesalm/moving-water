@@ -16,6 +16,9 @@ export interface SolunarPeriod {
   start: string;
   peak: string;
   end: string;
+  /** The same period as UTC instants, in epoch milliseconds. */
+  startUtcMs: number;
+  endUtcMs: number;
 }
 
 export interface SolunarDay {
@@ -28,6 +31,9 @@ export interface SolunarDay {
   /** Illuminated fraction of the moon's disc, 0 to 100. */
   moonIlluminationPct: number;
   periods: SolunarPeriod[];
+  /** Sunrise and sunset as UTC instants, or null when the sun does not rise or set. */
+  sunriseUtcMs: number | null;
+  sunsetUtcMs: number | null;
 }
 
 const MIN = 60_000;
@@ -68,6 +74,9 @@ export function solunarDay(
   const clock = (d: Date | null | undefined) =>
     d && !Number.isNaN(d.getTime()) ? hhmm(d.getTime()) : null;
 
+  const instant = (d: Date | null | undefined) =>
+    d && !Number.isNaN(d.getTime()) ? d.getTime() : null;
+
   const sun = SunCalc.getTimes(noon, lat, lng, 0, utcOffsetMinutes);
   const moon = SunCalc.getMoonTimes(noon, lat, lng, utcOffsetMinutes);
   const illum = SunCalc.getMoonIllumination(noon);
@@ -91,6 +100,8 @@ export function solunarDay(
         start: hhmm(ms - half),
         peak: hhmm(ms),
         end: hhmm(ms + half),
+        startUtcMs: ms - half,
+        endUtcMs: ms + half,
       };
     });
 
@@ -103,5 +114,7 @@ export function solunarDay(
     moonPhase: PHASES[Math.round(illum.phase * 8) % 8],
     moonIlluminationPct: Math.round(illum.fraction * 100),
     periods,
+    sunriseUtcMs: instant(sun.sunrise),
+    sunsetUtcMs: instant(sun.sunset),
   };
 }
